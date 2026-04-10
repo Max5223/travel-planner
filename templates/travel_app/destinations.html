@@ -1,0 +1,167 @@
+{% extends 'travel_app/base.html' %}
+
+{% block title %}Все направления - TravelPlanner{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">Все направления</h1>
+        <p class="lead">Выберите идеальное место для вашего путешествия</p>
+    </div>
+</div>
+
+<!-- Поиск и сортировка -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <form method="get" class="d-flex" id="searchForm">
+            <input type="text" name="q" class="form-control form-control-lg me-2"
+                placeholder="🔍 Поиск по названию, стране, городу..." value="{{ query }}">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Поиск
+            </button>
+        </form>
+    </div>
+    <div class="col-md-6">
+        <form method="get" class="d-flex justify-content-end" id="sortForm">
+            {% if query %}
+            <input type="hidden" name="q" value="{{ query }}">
+            {% endif %}
+            <div class="d-flex align-items-center">
+                <label class="me-2 fw-bold">Сортировать:</label>
+                <select name="sort" id="sortSelect" class="form-select" style="width: auto;">
+                    <option value="name">📋 По названию</option>
+                    <option value="price_asc">💰 Цена: по возрастанию</option>
+                    <option value="price_desc">💰 Цена: по убыванию</option>
+                    <option value="rating">⭐ По рейтингу</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Результаты поиска -->
+{% if query %}
+<div class="alert alert-info mb-4">
+    <i class="fas fa-info-circle"></i> Результаты поиска по запросу: <strong>"{{ query }}"</strong>
+    <a href="{% url 'destinations' %}" class="float-end">Сбросить фильтр</a>
+</div>
+{% endif %}
+
+<!-- Список направлений -->
+<div class="row">
+    {% for destination in destinations %}
+    <div class="col-md-4 col-lg-3 mb-4">
+        <div class="card h-100 shadow-sm">
+            <!-- Изображения для каждого направления -->
+            {% if destination.image %}
+            <img src="{{ destination.image.url }}" class="card-img-top" alt="{{ destination.name }}"
+                style="height: 200px; object-fit: cover;">
+            {% else %}
+            {% if destination.name == "Париж" or "Париж" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Париж" style="height: 200px; object-fit: cover;">
+            {% elif "Токио" in destination.name or "Япония" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Токио" style="height: 200px; object-fit: cover;">
+            {% elif "Нью-Йорк" in destination.name or "США" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Нью-Йорк" style="height: 200px; object-fit: cover;">
+            {% elif "Бали" in destination.name or "Индонезия" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Бали" style="height: 200px; object-fit: cover;">
+            {% elif "Рим" in destination.name or "Италия" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Рим" style="height: 200px; object-fit: cover;">
+            {% elif "Дубай" in destination.name or "ОАЭ" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Дубай" style="height: 200px; object-fit: cover;">
+            {% elif "Лондон" in destination.name or "Великобритания" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Лондон" style="height: 200px; object-fit: cover;">
+            {% elif "Стамбул" in destination.name or "Турция" in destination.name %}
+            <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=400&h=300&fit=crop"
+                class="card-img-top" alt="Стамбул" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center"
+                style="height: 200px; background: linear-gradient(135deg, #4361ee, #3a0ca3);">
+                <i class="fas fa-map-marker-alt fa-4x text-white opacity-50"></i>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ destination.name }}</h5>
+                    <span class="badge bg-warning text-dark">
+                        <i class="fas fa-star"></i> {{ destination.rating|default:"4.5" }}
+                    </span>
+                </div>
+
+                <p class="card-text text-muted small mb-2">
+                    <i class="fas fa-map-marker-alt"></i> {{ destination.city }}, {{ destination.country }}
+                </p>
+
+                <p class="card-text small">{{ destination.description|truncatewords:15 }}</p>
+
+                <div class="mt-3">
+                    <span class="badge bg-info fs-6">
+                        <i class="fas fa-tag"></i> ${{ destination.price_per_day }}/день
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-top-0">
+                <a href="{% url 'destination_detail' destination.id %}" class="btn btn-primary w-100">
+                    <i class="fas fa-info-circle"></i> Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col">
+        <div class="alert alert-warning text-center py-5">
+            <i class="fas fa-search fa-3x mb-3 d-block"></i>
+            <h4>Ничего не найдено</h4>
+            <p>По вашему запросу <strong>"{{ query }}"</strong> ничего не найдено.</p>
+            <p>Попробуйте изменить поисковый запрос или <a href="{% url 'destinations' %}" class="alert-link">посмотреть
+                    все направления</a>.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Статистика -->
+<div class="row mt-5">
+    <div class="col text-center">
+        <div class="card bg-primary text-white">
+            <div class="card-body py-3">
+                <p class="mb-0">
+                    <i class="fas fa-globe me-2"></i>
+                    Всего направлений: <strong>{{ destinations|length }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для сортировки -->
+<script>
+    // Устанавливаем выбранное значение в select
+    document.addEventListener('DOMContentLoaded', function () {
+        var sortSelect = document.getElementById('sortSelect');
+        var currentSort = '{{ sort_by|default:"name" }}';
+
+        for (var i = 0; i < sortSelect.options.length; i++) {
+            if (sortSelect.options[i].value === currentSort) {
+                sortSelect.options[i].selected = true;
+                break;
+            }
+        }
+
+        // Отправляем форму при изменении select
+        sortSelect.addEventListener('change', function () {
+            document.getElementById('sortForm').submit();
+        });
+    });
+</script>
+{% endblock %}
